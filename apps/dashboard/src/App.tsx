@@ -83,19 +83,19 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* Floating Ask AI Button across all views */}
+      {/* Floating Assistant Button across all views */}
       {currentTab !== 'ask-ai' && (
         <button
           onClick={() => handleTabChange('ask-ai')}
-          className="fixed bottom-6 right-6 z-50 flex items-center space-x-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-sm font-semibold shadow-2xl shadow-indigo-500/30 border border-indigo-400/40 transition-all hover:scale-105"
+          className="fixed bottom-6 right-6 z-50 flex items-center space-x-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 hover:text-white text-sm font-medium shadow-xl border border-slate-700/80 transition-all"
         >
-          <Bot className="w-5 h-5 animate-pulse" />
-          <span>Ask AI (RAG Chat)</span>
+          <Bot className="w-4 h-4 text-indigo-400" />
+          <span>Code Assistant</span>
         </button>
       )}
 
-      <footer className="border-t border-slate-900 py-6 text-center text-xs text-slate-400 font-mono">
-        AI Code Review Platform • Production-grade Multi-Agent System with RAG, Static Analysis & Evals
+      <footer className="border-t border-slate-900 py-6 text-center text-xs text-slate-500 font-mono">
+        Code Reviewer • Automated PR Intelligence & Quality Benchmarks
       </footer>
     </div>
   );

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../api.js';
-import { CheckCircle2, Play, Sparkles } from 'lucide-react';
+import { CheckCircle2, Play, BarChart2 } from 'lucide-react';
 
 export const EvalsView: React.FC = () => {
   const [evalRuns, setEvalRuns] = useState<any[]>([]);
@@ -33,28 +33,28 @@ export const EvalsView: React.FC = () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-slate-100">AI Benchmark Evaluation Suite</h1>
-          <p className="text-sm text-slate-400">Benchmark of 32 pull requests (real bugs, injected bugs, and clean PRs) with quantitative metrics.</p>
+          <h1 className="text-xl font-bold text-slate-100">Quality Benchmark Suite</h1>
+          <p className="text-sm text-slate-400">Benchmark of 32 pull requests (real bugs, injected vulnerabilities, and clean PRs) measuring precision and recall.</p>
         </div>
 
         <button
           onClick={handleRunEval}
           disabled={runningEval}
-          className="flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-lg text-sm font-semibold transition-colors shadow-sm"
+          className="flex items-center space-x-2 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition-colors shadow-sm"
         >
           <Play className={`w-4 h-4 ${runningEval ? 'animate-spin' : ''}`} />
-          <span>{runningEval ? 'Running Benchmark...' : 'Run Benchmark Eval'}</span>
+          <span>{runningEval ? 'Running Benchmark...' : 'Run Benchmark'}</span>
         </button>
       </div>
 
-      {/* The Ablation Table (Resume Gold) */}
-      <div className="border border-slate-800 bg-slate-900/60 rounded-xl p-6 space-y-4 shadow-sm">
+      {/* Architecture Ablation Table */}
+      <div className="border border-slate-800 bg-slate-900 rounded-xl p-6 space-y-4 shadow-sm">
         <div className="flex items-center space-x-2">
-          <Sparkles className="w-5 h-5 text-indigo-400" />
-          <h3 className="text-lg font-bold text-slate-100">Architecture Ablation Study</h3>
+          <BarChart2 className="w-5 h-5 text-indigo-400" />
+          <h3 className="text-base font-semibold text-slate-100">Architecture Ablation Study</h3>
         </div>
         <p className="text-xs text-slate-400">
-          Incremental progression comparing a naive single LLM call against RAG retrieval, static analysis pre-checks, and our multi-agent verifier graph.
+          Incremental progression comparing single-prompt baseline against AST RAG retrieval, static analysis, and multi-agent verification.
         </p>
 
         <div className="overflow-x-auto">

@@ -180,28 +180,29 @@ export class GitHubClient {
    * Formats a finding into GitHub inline comment markdown with optional suggestion block.
    */
   public static formatFindingComment(finding: Finding): string {
-    const severityBadges: Record<string, string> = {
-      critical: '🔴 **CRITICAL**',
-      high: '🟠 **HIGH**',
-      medium: '🟡 **MEDIUM**',
-      low: '🔵 **LOW**',
-      info: 'ℹ️ **INFO**'
+    const categoryLabels: Record<string, string> = {
+      security: 'Security',
+      bug: 'Bug Risk',
+      quality: 'Code Quality',
+      test: 'Test Coverage'
     };
 
-    const badge = severityBadges[finding.severity] || finding.severity.toUpperCase();
+    const category = categoryLabels[finding.category] || 'Review';
+    const severity = finding.severity.toUpperCase();
 
-    let body = `### ${badge}: ${finding.title}\n\n`;
+    let body = `### [${category} • ${severity}] ${finding.title}\n\n`;
     body += `${finding.message}\n\n`;
 
     if (finding.evidence) {
-      body += `**Evidence / Trigger:**\n> ${finding.evidence.replace(/\n/g, '\n> ')}\n\n`;
+      body += `**Context:**\n\`\`\`\n${finding.evidence.trim()}\n\`\`\`\n\n`;
     }
 
     if (finding.suggestion) {
-      body += `**Suggested fix:**\n\`\`\`suggestion\n${finding.suggestion}\n\`\`\`\n\n`;
+      body += `**Suggested change:**\n\`\`\`suggestion\n${finding.suggestion}\n\`\`\`\n\n`;
     }
 
-    body += `*Confidence: ${(finding.confidence * 100).toFixed(0)}% | Agent: \`${finding.agent}\` | Fingerprint: \`${finding.fingerprint?.slice(0, 8) || 'n/a'}\`*`;
+    const confidencePct = `${(finding.confidence * 100).toFixed(0)}%`;
+    body += `<sub>Reviewed by Code Reviewer (${confidencePct} confidence) • Verified against repository AST</sub>`;
     return body;
   }
 

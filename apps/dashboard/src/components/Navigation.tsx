@@ -18,24 +18,24 @@ interface NavigationProps {
 
 export const Navigation: React.FC<NavigationProps> = ({ currentTab, onTabChange }) => {
   const tabs = [
-    { id: 'reviews' as TabType, label: 'Reviews', icon: GitPullRequest },
-    { id: 'ask-ai' as TabType, label: 'Ask AI (RAG Chat)', icon: Bot, isSpecial: true },
+    { id: 'reviews' as TabType, label: 'Pull Requests', icon: GitPullRequest },
+    { id: 'ask-ai' as TabType, label: 'Code Assistant', icon: Bot, isSpecial: true },
     { id: 'repos' as TabType, label: 'Repositories', icon: Database },
     { id: 'settings' as TabType, label: 'Settings', icon: Sliders },
-    { id: 'insights' as TabType, label: 'Insights & Feedback', icon: BarChart2 },
-    { id: 'evals' as TabType, label: 'AI Benchmark Evals', icon: CheckCircle2 }
+    { id: 'insights' as TabType, label: 'Analytics', icon: BarChart2 },
+    { id: 'evals' as TabType, label: 'Benchmarks', icon: CheckCircle2 }
   ];
 
   return (
     <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <div className="flex items-center space-x-3 cursor-pointer" onClick={() => onTabChange('reviews')}>
-          <img src="/logo.svg" alt="AI Code Reviewer" className="w-9 h-9 rounded-lg shadow-lg shadow-indigo-500/30" />
+          <img src="/logo.svg" alt="Code Reviewer" className="w-8 h-8 rounded-lg" />
           <div>
-            <div className="font-bold text-lg bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
-              AI Code Reviewer
+            <div className="font-semibold text-base text-slate-100">
+              Code Reviewer
             </div>
-            <div className="text-xs text-slate-400 font-mono">Multi-Agent RAG Platform</div>
+            <div className="text-xs text-slate-400 font-mono">Automated PR Intelligence</div>
           </div>
         </div>
 
@@ -49,17 +49,14 @@ export const Navigation: React.FC<NavigationProps> = ({ currentTab, onTabChange 
                 <button
                   key={tab.id}
                   onClick={() => onTabChange(tab.id)}
-                  className={`flex items-center space-x-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all relative ${
+                  className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
                     isActive
-                      ? 'bg-gradient-to-r from-indigo-600 to-emerald-600 text-white shadow-lg shadow-indigo-500/25 border border-indigo-400/40'
-                      : 'bg-indigo-950/40 text-emerald-300 border border-emerald-500/30 hover:bg-indigo-900/40 hover:text-white'
+                      ? 'bg-indigo-600 text-white shadow-sm border border-indigo-500'
+                      : 'bg-indigo-950/30 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-900/40 hover:text-white'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-emerald-400 animate-pulse'}`} />
+                  <Icon className="w-4 h-4" />
                   <span>{tab.label}</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] uppercase font-bold bg-emerald-500/30 text-emerald-300 ml-1">
-                    AI
-                  </span>
                 </button>
               );
             }

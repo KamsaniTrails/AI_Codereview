@@ -53,7 +53,7 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
         {
           id: 'welcome',
           sender: 'assistant',
-          text: `👋 **హలో! Welcome to the Codebase RAG Chatbox ("Ask AI")!**\n\nActive Repository: **${activeName}**\n\nనేను మీ కోడ్‌బేస్ లోని ప్రతి ఫైల్ మరియు Pull Request ని అర్థం చేసుకొని వివరిస్తాను. మీరు కింద ఉన్న ఆప్షన్స్ క్లిక్ చేయవచ్చు లేదా నేరుగా అడగవచ్చు:\n- 📄 **"Explain the files in this repository"**\n- 🇮🇳 **"తెలుగులో వివరించు (Explain in Telugu)"**\n- 🛡️ **"Check for security vulnerabilities"**\n- 🧪 **"Generate automated unit tests"**`,
+          text: `👋 **Welcome to Code Assistant.**\n\nActive Repository: **${activeName}**\n\nQuery repository architecture, pull request diffs, or audit security issues across your codebase:\n- **"Explain the architecture and primary modules in this repository"**\n- **"Check for potential security vulnerabilities or unhandled exceptions"**\n- **"Generate unit test cases for core services"**\n- **"ఈ ప్రాజెక్ట్ గురించి తెలుగులో వివరించు"**`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -62,7 +62,7 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
         {
           id: 'welcome',
           sender: 'assistant',
-          text: `👋 **Welcome to the Codebase RAG Chatbox ("Ask AI")!**\n\nAsk me to explain files, review changes in Telugu or English, check security issues, or write unit tests.`,
+          text: `👋 **Welcome to Code Assistant.**\n\nAsk questions about repository architecture, inspect pull request diffs, or check for security and test coverage.`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -110,33 +110,30 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
   };
 
   const quickPrompts = [
-    { label: '📄 Explain this repo & files', query: 'Explain the files and architecture in this repository' },
-    { label: '🇮🇳 తెలుగులో వివరించు', query: 'ఈ ప్రాజెక్ట్ మరియు ఫైల్స్ గురించి తెలుగులో వివరించు' },
-    { label: '🛡️ Security Audit', query: 'Are there any security vulnerabilities or leaked secrets?' },
-    { label: '🧪 Write Unit Tests', query: 'Generate unit tests for this repository' },
-    { label: '🚀 What changed in PR #1?', query: 'Explain the changes made in PR #1' }
+    { label: 'Architecture Overview', query: 'Explain the architecture and primary modules in this repository' },
+    { label: 'Security Audit', query: 'Are there any security vulnerabilities or leaked secrets in this repository?' },
+    { label: 'Unit Test Coverage', query: 'Suggest unit test cases for the critical service paths' },
+    { label: 'Latest PR Changes', query: 'Explain the changes in the most recent pull request' },
+    { label: 'తెలుగులో వివరణ', query: 'ఈ ప్రాజెక్ట్ మరియు ఫైల్స్ గురించి తెలుగులో వివరించు' }
   ];
 
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-indigo-950/60 via-slate-900 to-emerald-950/40 border border-indigo-500/30 rounded-2xl p-6 shadow-md">
-        <div className="flex items-center space-x-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-500 p-0.5 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-            <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-              <Bot className="w-6 h-6 text-emerald-400" />
-            </div>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
+        <div className="flex items-center space-x-3.5">
+          <div className="w-10 h-10 rounded-xl bg-indigo-950 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+            <Bot className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <h1 className="text-xl font-bold text-slate-100">Codebase RAG Assistant ("Ask AI")</h1>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center space-x-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                <span>RAG Vector Index Ready</span>
+              <h1 className="text-lg font-semibold text-slate-100">Repository Assistant</h1>
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                Index Connected
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-1">
-              Ask questions about any file, pull request diff, security findings, or request explanations in Telugu / English.
+            <p className="text-xs text-slate-400 mt-0.5">
+              Natural language queries across repository AST symbols, pull requests, and security checks.
             </p>
           </div>
         </div>
