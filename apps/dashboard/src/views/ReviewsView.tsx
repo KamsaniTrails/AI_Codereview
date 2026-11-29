@@ -103,9 +103,9 @@ export const ReviewsView: React.FC<ReviewsViewProps> = ({ onSelectReview, onOpen
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-100">Pull Request Reviews</h1>
-          <p className="text-sm text-slate-400">
-            History of automated context-aware multi-agent review runs.
+          <h1 className="text-xl font-bold text-slate-100">Pull Request Reviews</h1>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Audit history of automated code review runs across your repositories.
           </p>
         </div>
 
@@ -113,10 +113,10 @@ export const ReviewsView: React.FC<ReviewsViewProps> = ({ onSelectReview, onOpen
           {onOpenAskAi && (
             <button
               onClick={onOpenAskAi}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-950/30 text-emerald-300 hover:bg-emerald-900/40 text-xs font-semibold transition-colors"
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-950/30 text-indigo-300 hover:bg-indigo-900/40 text-xs font-medium transition-colors"
             >
-              <Bot className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-              <span>Ask AI (RAG Chat)</span>
+              <Bot className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Code Assistant</span>
             </button>
           )}
 
