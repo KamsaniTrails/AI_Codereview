@@ -11,20 +11,27 @@ import {
   Loader2,
   ExternalLink,
   Plus,
-  ArrowRight
+  ArrowRight,
+  RotateCcw
 } from 'lucide-react';
 
-export const ReposView: React.FC = () => {
+interface ReposViewProps {
+  onViewReviews?: () => void;
+}
+
+export const ReposView: React.FC<ReposViewProps> = ({ onViewReviews }) => {
   const [repos, setRepos] = useState<Repo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionInProgressId, setActionInProgressId] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  const [repoInput, setRepoInput] = useState('KamsaniTrails/AI_Interview');
+  const [repoInput, setRepoInput] = useState('KamsaniTrails/AI_Codereview');
   const [isConnecting, setIsConnecting] = useState(false);
   const [connectSuccess, setConnectSuccess] = useState<string | null>(null);
-  const [suggestedRepos, setSuggestedRepos] = useState<Array<{ fullName: string; description?: string }>>([]);
+  const [suggestedRepos, setSuggestedRepos] = useState<
+    Array<{ fullName: string; description?: string }>
+  >([]);
 
   const appSlug = (import.meta as any).env?.VITE_GITHUB_APP_SLUG || 'ai-code-reviewer-kamsani';
   const addRepoUrl = `https://github.com/apps/${appSlug}/installations/new`;
@@ -89,7 +96,7 @@ export const ReposView: React.FC = () => {
 
     try {
       const res = await api.connectRepo(target);
-      setConnectSuccess(`Connected ${res.repo.fullName} and imported ${res.prCount} pull request(s).`);
+      setConnectSuccess(res.message);
       await loadRepos();
     } catch (err: any) {
       setError(err.message || 'Failed to connect repository');
@@ -103,7 +110,13 @@ export const ReposView: React.FC = () => {
     setError(null);
     try {
       const res = await api.syncInstallation();
-      setConnectSuccess(`Synced ${res.count} repositories from GitHub.`);
+      if (res.staticMode) {
+        setConnectSuccess(
+          'Enter any public GitHub repository (owner/repo) below to import its pull requests directly.'
+        );
+      } else {
+        setConnectSuccess(`Synced ${res.count} repositories from GitHub.`);
+      }
       await loadRepos();
     } catch (err: any) {
       setError(err.message || 'Failed to sync installations');
@@ -122,6 +135,13 @@ export const ReposView: React.FC = () => {
     } finally {
       setActionInProgressId(null);
     }
+  };
+
+  const handleResetDemo = () => {
+    api.resetConnectedRepos();
+    setConnectSuccess(null);
+    setError(null);
+    loadRepos();
   };
 
   const getStatusBadge = (status: string) => {
@@ -167,11 +187,11 @@ export const ReposView: React.FC = () => {
             Repositories
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Manage connected GitHub repositories and AST vector indexing status.
+            Connect any public GitHub repository to load its pull requests and inspect diffs.
           </p>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center flex-wrap gap-2">
           <button
             onClick={() => handleSyncAll()}
             disabled={isSyncing}
@@ -182,11 +202,12 @@ export const ReposView: React.FC = () => {
           </button>
 
           <button
-            onClick={() => loadRepos()}
+            onClick={handleResetDemo}
             className="flex items-center space-x-1.5 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+            title="Reset locally connected repositories"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Refresh</span>
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset</span>
           </button>
 
           <a
@@ -206,40 +227,46 @@ export const ReposView: React.FC = () => {
       <div className="p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-3">
         <div>
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Connect a repository
+            Connect a GitHub repository
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Enter a GitHub repository path (`owner/repo`) to import recent pull requests and index symbols.
+            Paste a public GitHub URL or <code className="font-mono">owner/repo</code> to load its real pull requests and run code checks in one click.
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleQuickConnect();
+          }}
+          className="flex flex-col sm:flex-row gap-2"
+        >
           <input
             type="text"
             value={repoInput}
             onChange={(e) => setRepoInput(e.target.value)}
-            placeholder="owner/repository"
+            placeholder="owner/repository or https://github.com/owner/repo"
             className="flex-1 px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md text-zinc-900 dark:text-zinc-100 text-xs font-mono placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
           />
           <button
-            onClick={() => handleQuickConnect()}
+            type="submit"
             disabled={isConnecting || !repoInput.trim()}
             className="flex items-center justify-center space-x-1.5 px-4 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 disabled:opacity-50 text-white dark:text-zinc-900 text-xs font-medium transition-colors"
           >
             {isConnecting ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Connecting...</span>
+                <span>Fetching PRs...</span>
               </>
             ) : (
-              <span>Connect repository</span>
+              <span>Connect & Load PRs</span>
             )}
           </button>
-        </div>
+        </form>
 
         {suggestedRepos.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 pt-1">
-            <span>Quick select:</span>
+            <span>Try sample repo:</span>
             {suggestedRepos.map((sr) => (
               <button
                 key={sr.fullName}
@@ -256,26 +283,31 @@ export const ReposView: React.FC = () => {
         )}
 
         {connectSuccess && (
-          <div className="p-2.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs rounded-md flex items-center justify-between">
+          <div className="p-2.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs rounded-md flex items-center justify-between gap-2">
             <div className="flex items-center space-x-2">
               <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
               <span>{connectSuccess}</span>
             </div>
-            <a href="/" className="font-medium underline flex items-center space-x-1">
-              <span>View PRs</span>
-              <ArrowRight className="w-3 h-3" />
-            </a>
+            {onViewReviews && (
+              <button
+                onClick={onViewReviews}
+                className="font-semibold underline flex items-center space-x-1 whitespace-nowrap"
+              >
+                <span>View Pull Requests</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            )}
           </div>
         )}
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-between">
+        <div className="p-3 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-between gap-3">
           <div className="flex items-center space-x-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{error}</span>
           </div>
-          <button onClick={() => loadRepos()} className="font-medium underline">
+          <button onClick={() => loadRepos()} className="font-medium underline whitespace-nowrap">
             Retry
           </button>
         </div>
@@ -293,7 +325,7 @@ export const ReposView: React.FC = () => {
             No repositories connected
           </h3>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Install the GitHub App or enter a repository path above to start indexing.
+            Enter a repository slug above or install the GitHub App to load pull requests.
           </p>
         </div>
       ) : (
@@ -360,7 +392,7 @@ export const ReposView: React.FC = () => {
                     }`}
                   >
                     <RefreshCw className={`w-3 h-3 ${isActing || isIndexing ? 'animate-spin' : ''}`} />
-                    <span>{isActing || isIndexing ? 'Indexing' : isFailed ? 'Retry' : 'Re-index'}</span>
+                    <span>{isActing || isIndexing ? 'Syncing' : isFailed ? 'Retry' : 'Refresh'}</span>
                   </button>
                 </div>
               </div>

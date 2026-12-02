@@ -67,6 +67,14 @@ export const App: React.FC = () => {
     setCurrentTab('repos');
   };
 
+  const handleCallbackViewReviews = () => {
+    if (typeof window !== 'undefined') {
+      window.history.replaceState({}, '', '/');
+    }
+    setIsCallback(false);
+    setCurrentTab('reviews');
+  };
+
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
@@ -82,7 +90,10 @@ export const App: React.FC = () => {
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {isCallback ? (
-          <GitHubCallbackView onSuccess={handleCallbackSuccess} />
+          <GitHubCallbackView
+            onSuccess={handleCallbackSuccess}
+            onViewReviews={handleCallbackViewReviews}
+          />
         ) : selectedReviewId ? (
           <ReviewDetailView
             reviewId={selectedReviewId}
@@ -95,12 +106,15 @@ export const App: React.FC = () => {
               <ReviewsView
                 onSelectReview={handleSelectReview}
                 onOpenAskAi={() => handleTabChange('ask-ai')}
+                onOpenRepos={() => handleTabChange('repos')}
               />
             )}
             {currentTab === 'ask-ai' && (
               <AskAiView onSelectReview={handleSelectReview} />
             )}
-            {currentTab === 'repos' && <ReposView />}
+            {currentTab === 'repos' && (
+              <ReposView onViewReviews={() => handleTabChange('reviews')} />
+            )}
             {currentTab === 'settings' && <SettingsView />}
             {currentTab === 'insights' && <InsightsView />}
             {currentTab === 'evals' && <EvalsView />}

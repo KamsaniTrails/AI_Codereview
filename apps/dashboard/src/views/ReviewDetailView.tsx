@@ -689,7 +689,7 @@ export const ReviewDetailView: React.FC<ReviewDetailViewProps> = ({
                 Target Commit
               </div>
               <div className="text-zinc-500">
-                {review.repoFullName || 'KamsaniTrails/AI_Interview'} ({review.headSha?.slice(0, 7)})
+                {review.repoFullName || 'KamsaniTrails/AI_Codereview'} ({review.headSha?.slice(0, 7)})
               </div>
             </div>
             <div className="p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md">

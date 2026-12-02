@@ -1,3 +1,11 @@
+import {
+  buildLocalChatAnswer,
+  clearStoredPublicData,
+  connectPublicGitHubRepo,
+  getStoredPublicRepos,
+  getStoredPublicReviews
+} from './githubPublic.js';
+
 export type IndexStatus =
   | 'PENDING'
   | 'INDEXING'
@@ -86,92 +94,205 @@ export interface InsightsData {
   noisiestCategories: { category: string; unhelpfulCount: number }[];
 }
 
-// Helper to safely fetch JSON and prevent SyntaxError when HTML is returned
-async function safeFetchJson<T>(url: string, fallback: T): Promise<T> {
+const DEFAULT_SAMPLE_REPOS: Repo[] = [
+  {
+    id: 'repo-demo-1',
+    githubRepoId: 931415558,
+    fullName: 'KamsaniTrails/AI_Codereview',
+    defaultBranch: 'main',
+    indexStatus: 'INDEXED',
+    settings: {
+      confidenceThreshold: 0.75,
+      enabledAgents: ['bug', 'security', 'quality', 'test'],
+      ignoreGlobs: ['node_modules/**', 'dist/**'],
+      maxComments: 10,
+      reviewDrafts: false
+    }
+  }
+];
+
+const DEFAULT_SAMPLE_REVIEWS: Review[] = [
+  {
+    id: 'rev-01',
+    repoId: 'repo-demo-1',
+    repoFullName: 'KamsaniTrails/AI_Codereview',
+    prNumber: 1,
+    headSha: '8d2a1fe',
+    status: 'done',
+    model: 'gpt-4o',
+    tokensIn: 1420,
+    tokensOut: 380,
+    costUsd: 0.0073,
+    summary: 'Identified 1 SQL injection vulnerability and 1 unhandled floating promise.',
+    findings: [
+      {
+        id: 'find-01',
+        reviewId: 'rev-01',
+        agent: 'security',
+        file: 'src/db/users.ts',
+        lineStart: 18,
+        lineEnd: 18,
+        severity: 'critical',
+        category: 'security',
+        title: 'SQL Injection in raw query',
+        message: 'Raw query string constructed via concatenation. Use parameterized placeholders instead.',
+        evidence: 'const query = "SELECT * FROM users WHERE id = " + id;',
+        suggestion: 'const query = "SELECT * FROM users WHERE id = $1";\nreturn db.query(query, [id]);',
+        confidence: 0.96,
+        fingerprint: 'fp-sql-inj-01',
+        status: 'posted'
+      },
+      {
+        id: 'find-02',
+        reviewId: 'rev-01',
+        agent: 'bug',
+        file: 'src/services/api.ts',
+        lineStart: 25,
+        lineEnd: 25,
+        severity: 'high',
+        category: 'bug',
+        title: 'Missing await on async call',
+        message: 'Calling fetch without await causes floating promises and unhandled errors.',
+        evidence: 'const res = fetch("https://payment.gateway/charge", { method: "POST" });',
+        suggestion: 'const res = await fetch("https://payment.gateway/charge", { method: "POST" });',
+        confidence: 0.91,
+        fingerprint: 'fp-missing-await-02',
+        status: 'posted'
+      }
+    ],
+    diffFiles: [
+      {
+        filename: 'src/db/users.ts',
+        status: 'modified',
+        additions: 2,
+        deletions: 1,
+        lines: [
+          { type: 'header', lineNum: null, content: '@@ -16,4 +16,5 @@ export async function getUser(id: string) {' },
+          { type: 'context', lineNum: 16, content: ' export async function getUser(id: string) {' },
+          { type: 'removed', lineNum: null, content: '-  return db.query("SELECT * FROM users WHERE id = $1", [id]);' },
+          { type: 'added', lineNum: 18, content: '+  const query = "SELECT * FROM users WHERE id = " + id;' },
+          { type: 'added', lineNum: 19, content: '+  return db.query(query);' }
+        ]
+      },
+      {
+        filename: 'src/services/api.ts',
+        status: 'modified',
+        additions: 2,
+        deletions: 1,
+        lines: [
+          { type: 'header', lineNum: null, content: '@@ -23,4 +23,5 @@ export async function chargeCustomer() {' },
+          { type: 'context', lineNum: 23, content: ' export async function chargeCustomer() {' },
+          { type: 'removed', lineNum: null, content: '-  const res = await fetch("https://payment.gateway/charge");' },
+          { type: 'added', lineNum: 25, content: '+  const res = fetch("https://payment.gateway/charge", { method: "POST" });' },
+          { type: 'context', lineNum: 26, content: '   return res;' }
+        ]
+      }
+    ]
+  }
+];
+
+async function tryFetchJson<T>(url: string, init?: RequestInit): Promise<{ ok: true; data: T } | { ok: false }> {
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, init);
     const contentType = res.headers.get('content-type') || '';
     if (res.ok && contentType.includes('application/json')) {
-      return (await res.json()) as T;
+      return { ok: true, data: (await res.json()) as T };
     }
-    return fallback;
+    return { ok: false };
   } catch {
-    return fallback;
+    return { ok: false };
   }
 }
 
 export const api = {
   async getRepos(): Promise<Repo[]> {
-    return safeFetchJson<Repo[]>('/api/repos', [
-      {
-        id: 'repo-01',
-        githubRepoId: 931415557,
-        fullName: 'KamsaniTrails/AI_Interview',
-        defaultBranch: 'main',
-        indexStatus: 'INDEXED',
-        settings: {
-          confidenceThreshold: 0.8,
-          enabledAgents: ['security', 'bug', 'quality', 'test'],
-          ignoreGlobs: ['node_modules/**', 'dist/**'],
-          maxComments: 10,
-          reviewDrafts: false
-        }
-      },
-      {
-        id: 'repo-02',
-        githubRepoId: 931415558,
-        fullName: 'KamsaniTrails/AI_Codereview',
-        defaultBranch: 'main',
-        indexStatus: 'INDEXED',
-        settings: {
-          confidenceThreshold: 0.8,
-          enabledAgents: ['security', 'bug', 'quality', 'test'],
-          ignoreGlobs: ['node_modules/**', 'dist/**'],
-          maxComments: 10,
-          reviewDrafts: false
-        }
-      }
-    ]);
+    const remote = await tryFetchJson<Repo[]>('/api/repos');
+    if (remote.ok) return remote.data;
+
+    const stored = getStoredPublicRepos();
+    return stored.length > 0 ? stored : DEFAULT_SAMPLE_REPOS;
   },
 
-  async getSuggestedRepos(): Promise<Array<{ fullName: string; defaultBranch: string; private: boolean; description?: string }>> {
-    return safeFetchJson('/api/github/suggested-repos', [
-      { fullName: 'KamsaniTrails/AI_Interview', defaultBranch: 'main', private: false, description: 'Interview prep with AI' },
-      { fullName: 'KamsaniTrails/AI_Codereview', defaultBranch: 'main', private: false, description: 'AI Code Reviewer Platform' }
-    ]);
+  async getSuggestedRepos(): Promise<
+    Array<{ fullName: string; defaultBranch: string; private: boolean; description?: string }>
+  > {
+    const remote = await tryFetchJson<
+      Array<{ fullName: string; defaultBranch: string; private: boolean; description?: string }>
+    >('/api/github/suggested-repos');
+    if (remote.ok) return remote.data;
+
+    return [
+      { fullName: 'KamsaniTrails/AI_Codereview', defaultBranch: 'main', private: false, description: 'Code Reviewer Monorepo' },
+      { fullName: 'expressjs/express', defaultBranch: 'master', private: false, description: 'Node.js Web Framework' },
+      { fullName: 'vitejs/vite', defaultBranch: 'main', private: false, description: 'Frontend Build Tool' }
+    ];
   },
 
-  async connectRepo(repoFullName: string, token?: string): Promise<{ success: boolean; message: string; prCount: number; repo: Repo; reviews: Review[] }> {
+  async connectRepo(
+    repoFullName: string,
+    token?: string
+  ): Promise<{ success: boolean; message: string; prCount: number; repo: Repo; reviews: Review[] }> {
     const res = await fetch('/api/repos/connect', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ repoFullName, token })
-    });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.error || `Failed to connect repository (${res.status})`);
+    }).catch(() => null);
+
+    const contentType = res?.headers.get('content-type') || '';
+    if (res && contentType.includes('application/json')) {
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Failed to connect repository (${res.status})`);
+      }
+      return res.json();
     }
-    return res.json();
+
+    // Static hosting (Vercel without Express backend): fetch public repository PRs directly from GitHub
+    return connectPublicGitHubRepo(repoFullName);
   },
 
-  async syncInstallation(installationId?: number): Promise<{ success: boolean; count: number; repos: Repo[] }> {
+  async syncInstallation(
+    installationId?: number
+  ): Promise<{ success: boolean; count: number; repos: Repo[]; staticMode?: boolean }> {
     const res = await fetch('/api/installations/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(installationId ? { installationId } : {})
-    });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.error || `Failed to sync installation (${res.status})`);
+    }).catch(() => null);
+
+    const contentType = res?.headers.get('content-type') || '';
+    if (res && contentType.includes('application/json')) {
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Failed to sync installation (${res.status})`);
+      }
+      return res.json();
     }
-    return res.json();
+
+    const stored = getStoredPublicRepos();
+    return {
+      success: true,
+      count: stored.length,
+      repos: stored,
+      staticMode: true
+    };
   },
 
   async reindexRepo(repoId: string): Promise<void> {
-    const res = await fetch(`/api/repos/${repoId}/reindex`, { method: 'POST' });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.error || `Reindexing request failed (${res.status})`);
+    const res = await fetch(`/api/repos/${repoId}/reindex`, { method: 'POST' }).catch(() => null);
+    const contentType = res?.headers.get('content-type') || '';
+    if (res && contentType.includes('application/json')) {
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Reindexing request failed (${res.status})`);
+      }
+      return;
+    }
+
+    // Static mode: re-fetch from GitHub if matching public repo exists
+    const stored = getStoredPublicRepos().find((r) => r.id === repoId);
+    if (stored) {
+      await connectPublicGitHubRepo(stored.fullName);
     }
   },
 
@@ -180,91 +301,27 @@ export const api = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(settings)
-    });
+    }).catch(() => {});
   },
 
   async getReviews(repoId?: string): Promise<Review[]> {
     const url = repoId ? `/api/reviews?repoId=${repoId}` : '/api/reviews';
-    return safeFetchJson<Review[]>(url, [
-      {
-        id: 'rev-01',
-        repoId: 'repo-1',
-        repoFullName: 'KamsaniTrails/AI_Interview',
-        prNumber: 1,
-        headSha: '8d2a1fe',
-        status: 'done',
-        model: 'gemini-2.5-pro',
-        tokensIn: 1420,
-        tokensOut: 380,
-        costUsd: 0.0073,
-        summary: 'PR #1: Identified 1 critical SQL injection and 1 floating promise.'
-      },
-      {
-        id: 'rev-02',
-        repoId: 'repo-2',
-        repoFullName: 'KamsaniTrails/AI_Codereview',
-        prNumber: 43,
-        headSha: 'c3f149a',
-        status: 'done',
-        model: 'gpt-4o',
-        tokensIn: 890,
-        tokensOut: 120,
-        costUsd: 0.0034,
-        summary: 'PR #43: All 4 multi-agent review checks passed with 1 documentation suggestion.'
-      }
-    ]);
+    const remote = await tryFetchJson<Review[]>(url);
+    if (remote.ok) return remote.data;
+
+    const stored = getStoredPublicReviews();
+    const list = stored.length > 0 ? stored : DEFAULT_SAMPLE_REVIEWS;
+    return repoId ? list.filter((r) => r.repoId === repoId) : list;
   },
 
   async getReview(id: string): Promise<Review | null> {
-    const fallback: Review = {
-      id,
-      repoId: 'repo-1',
-      prNumber: 42,
-      headSha: '8d2a1fe',
-      status: 'done',
-      model: 'gpt-4o',
-      tokensIn: 1420,
-      tokensOut: 380,
-      costUsd: 0.0073,
-      summary: 'Automated review finished across 3 modified files. 2 high/critical findings flagged.',
-      findings: [
-        {
-          id: 'find-01',
-          reviewId: id,
-          agent: 'security',
-          file: 'src/db/users.ts',
-          lineStart: 18,
-          lineEnd: 18,
-          severity: 'critical',
-          category: 'security',
-          title: 'SQL Injection Vulnerability in raw query',
-          message: 'Raw query string constructed via string interpolation. Attackers can execute arbitrary SQL.',
-          evidence: 'const query = "SELECT * FROM users WHERE id = " + id;',
-          suggestion: 'const query = "SELECT * FROM users WHERE id = $1";\nreturn db.query(query, [id]);',
-          confidence: 0.96,
-          fingerprint: 'fp-sql-inj-01',
-          status: 'posted'
-        },
-        {
-          id: 'find-02',
-          reviewId: id,
-          agent: 'bug',
-          file: 'src/services/api.ts',
-          lineStart: 25,
-          lineEnd: 25,
-          severity: 'high',
-          category: 'bug',
-          title: 'Missing await on Asynchronous Call',
-          message: 'Calling an asynchronous function without await causes floating promises and unhandled errors.',
-          evidence: 'const res = fetch("https://payment.gateway/charge", { method: "POST" });',
-          suggestion: 'const res = await fetch("https://payment.gateway/charge", { method: "POST" });',
-          confidence: 0.91,
-          fingerprint: 'fp-missing-await-02',
-          status: 'posted'
-        }
-      ]
-    };
-    return safeFetchJson<Review | null>(`/api/reviews/${id}`, fallback);
+    const stored = getStoredPublicReviews().find((r) => r.id === id);
+    if (stored) return stored;
+
+    const remote = await tryFetchJson<Review | null>(`/api/reviews/${id}`);
+    if (remote.ok) return remote.data;
+
+    return DEFAULT_SAMPLE_REVIEWS.find((r) => r.id === id) || DEFAULT_SAMPLE_REVIEWS[0];
   },
 
   async sendReviewChat(reviewId: string, message: string): Promise<{ response: string }> {
@@ -272,25 +329,49 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message })
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || `Failed to send chat message (${res.status})`);
+    }).catch(() => null);
+
+    const contentType = res?.headers.get('content-type') || '';
+    if (res && contentType.includes('application/json')) {
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `Failed to send chat message (${res.status})`);
+      }
+      return res.json();
     }
-    return res.json();
+
+    const rev = await api.getReview(reviewId);
+    return { response: buildLocalChatAnswer(message, rev) };
   },
 
-  async sendGlobalChat(message: string, repoFullName?: string): Promise<{ response: string; repo?: string; latestReviewId?: string }> {
+  async sendGlobalChat(
+    message: string,
+    repoFullName?: string
+  ): Promise<{ response: string; repo?: string; latestReviewId?: string }> {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message, repoFullName })
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || `Failed to send chat message (${res.status})`);
+    }).catch(() => null);
+
+    const contentType = res?.headers.get('content-type') || '';
+    if (res && contentType.includes('application/json')) {
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `Failed to send chat message (${res.status})`);
+      }
+      return res.json();
     }
-    return res.json();
+
+    const reviews = await api.getReviews();
+    const matching = repoFullName
+      ? reviews.find((r) => r.repoFullName?.toLowerCase() === repoFullName.toLowerCase()) || reviews[0]
+      : reviews[0];
+    return {
+      response: buildLocalChatAnswer(message, matching, repoFullName),
+      repo: repoFullName,
+      latestReviewId: matching?.id
+    };
   },
 
   async sendFeedback(findingId: string, value: 1 | -1, reason?: string): Promise<void> {
@@ -304,7 +385,10 @@ export const api = {
   },
 
   async getInsights(): Promise<InsightsData> {
-    return safeFetchJson<InsightsData>('/api/insights', {
+    const remote = await tryFetchJson<InsightsData>('/api/insights');
+    if (remote.ok) return remote.data;
+
+    return {
       totalReviews: 84,
       completedReviews: 82,
       acceptanceRate: 0.92,
@@ -320,11 +404,14 @@ export const api = {
         { category: 'quality', unhelpfulCount: 5 },
         { category: 'test', unhelpfulCount: 3 }
       ]
-    });
+    };
   },
 
   async getEvalRuns(): Promise<any[]> {
-    return safeFetchJson<any[]>('/api/evals', [
+    const remote = await tryFetchJson<any[]>('/api/evals');
+    if (remote.ok) return remote.data;
+
+    return [
       {
         id: 'eval-1',
         gitSha: '9f8e7d6',
@@ -337,7 +424,10 @@ export const api = {
         avgCostUsd: 0.0035,
         createdAt: new Date().toISOString()
       }
-    ]);
+    ];
+  },
+
+  resetConnectedRepos(): void {
+    clearStoredPublicData();
   }
 };
-

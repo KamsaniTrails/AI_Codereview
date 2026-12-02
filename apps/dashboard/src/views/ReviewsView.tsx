@@ -9,15 +9,21 @@ import {
   Ban,
   Loader2,
   RefreshCw,
-  MessageSquare
+  MessageSquare,
+  Plus
 } from 'lucide-react';
 
 interface ReviewsViewProps {
   onSelectReview: (id: string, tab?: 'diff' | 'chat' | 'findings' | 'debug') => void;
   onOpenAskAi?: () => void;
+  onOpenRepos?: () => void;
 }
 
-export const ReviewsView: React.FC<ReviewsViewProps> = ({ onSelectReview, onOpenAskAi }) => {
+export const ReviewsView: React.FC<ReviewsViewProps> = ({
+  onSelectReview,
+  onOpenAskAi,
+  onOpenRepos
+}) => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -108,7 +114,17 @@ export const ReviewsView: React.FC<ReviewsViewProps> = ({ onSelectReview, onOpen
           </p>
         </div>
 
-        <div className="flex items-center space-x-2.5">
+        <div className="flex items-center flex-wrap gap-2">
+          {onOpenRepos && (
+            <button
+              onClick={onOpenRepos}
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-medium transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Connect Repo</span>
+            </button>
+          )}
+
           <button
             onClick={load}
             className="flex items-center space-x-1.5 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
@@ -145,12 +161,12 @@ export const ReviewsView: React.FC<ReviewsViewProps> = ({ onSelectReview, onOpen
               No pull request reviews yet
             </h3>
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Connect a repository to import pull requests and inspect automated review findings.
+              Connect a public GitHub repository to load its pull requests and inspect findings.
             </p>
           </div>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
             <button
-              onClick={() => handleQuickImport('KamsaniTrails/AI_Interview')}
+              onClick={() => handleQuickImport('KamsaniTrails/AI_Codereview')}
               disabled={connecting}
               className="inline-flex items-center space-x-2 px-4 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-900 disabled:opacity-50 text-white text-xs font-medium transition-colors"
             >
@@ -160,7 +176,7 @@ export const ReviewsView: React.FC<ReviewsViewProps> = ({ onSelectReview, onOpen
                   <span>Connecting...</span>
                 </>
               ) : (
-                <span>Connect KamsaniTrails/AI_Interview</span>
+                <span>Load KamsaniTrails/AI_Codereview</span>
               )}
             </button>
 

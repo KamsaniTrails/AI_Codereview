@@ -22,7 +22,7 @@ interface ChatMessage {
 
 export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
   const [repos, setRepos] = useState<Repo[]>([]);
-  const [selectedRepo, setSelectedRepo] = useState<string>('KamsaniTrails/AI_Interview');
+  const [selectedRepo, setSelectedRepo] = useState<string>('KamsaniTrails/AI_Codereview');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -40,7 +40,7 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
     try {
       const list = await api.getRepos();
       setRepos(list);
-      const activeName = list[0]?.fullName || 'KamsaniTrails/AI_Interview';
+      const activeName = list[0]?.fullName || 'KamsaniTrails/AI_Codereview';
       setSelectedRepo(activeName);
 
       setMessages([
@@ -137,8 +137,8 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
                 </option>
               ))
             ) : (
-              <option value="KamsaniTrails/AI_Interview" className="bg-white dark:bg-zinc-900">
-                KamsaniTrails/AI_Interview
+              <option value="KamsaniTrails/AI_Codereview" className="bg-white dark:bg-zinc-900">
+                KamsaniTrails/AI_Codereview
               </option>
             )}
           </select>
