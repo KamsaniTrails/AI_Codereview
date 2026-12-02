@@ -1,16 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { api, type Repo } from '../api.js';
 import {
-  Bot,
-  Send,
-  Sparkles,
-  FileCode,
-  ShieldCheck,
-  Database,
-  RefreshCw,
-  ArrowRight,
   MessageSquare,
-  CheckCircle2,
+  Send,
+  Database,
+  ArrowRight,
   GitPullRequest
 } from 'lucide-react';
 
@@ -53,7 +47,7 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
         {
           id: 'welcome',
           sender: 'assistant',
-          text: `👋 **Welcome to Code Assistant.**\n\nActive Repository: **${activeName}**\n\nQuery repository architecture, pull request diffs, or audit security issues across your codebase:\n- **"Explain the architecture and primary modules in this repository"**\n- **"Check for potential security vulnerabilities or unhandled exceptions"**\n- **"Generate unit test cases for core services"**\n- **"ఈ ప్రాజెక్ట్ గురించి తెలుగులో వివరించు"**`,
+          text: `Connected to **${activeName}**.\n\nAsk questions about repository files, recent pull request diffs, potential security issues, or test coverage.`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -62,7 +56,7 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
         {
           id: 'welcome',
           sender: 'assistant',
-          text: `👋 **Welcome to Code Assistant.**\n\nAsk questions about repository architecture, inspect pull request diffs, or check for security and test coverage.`,
+          text: `Ask questions about repository architecture, pull request diffs, security checks, or unit test coverage.`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -100,7 +94,7 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
         {
           id: `err-${Date.now()}`,
           sender: 'assistant',
-          text: `⚠️ Error contacting RAG Engine: ${err.message}`,
+          text: `Error querying repository index: ${err.message}`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -110,51 +104,40 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
   };
 
   const quickPrompts = [
-    { label: 'Architecture Overview', query: 'Explain the architecture and primary modules in this repository' },
-    { label: 'Security Audit', query: 'Are there any security vulnerabilities or leaked secrets in this repository?' },
-    { label: 'Unit Test Coverage', query: 'Suggest unit test cases for the critical service paths' },
-    { label: 'Latest PR Changes', query: 'Explain the changes in the most recent pull request' },
-    { label: 'తెలుగులో వివరణ', query: 'ఈ ప్రాజెక్ట్ మరియు ఫైల్స్ గురించి తెలుగులో వివరించు' }
+    { label: 'Architecture overview', query: 'Explain the architecture and primary modules in this repository' },
+    { label: 'Security audit', query: 'Are there any security vulnerabilities or leaked secrets in this repository?' },
+    { label: 'Unit test gaps', query: 'Suggest unit test cases for the critical service paths' },
+    { label: 'Latest PR summary', query: 'Explain the changes in the most recent pull request' }
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
-        <div className="flex items-center space-x-3.5">
-          <div className="w-10 h-10 rounded-xl bg-indigo-950 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
-            <Bot className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h1 className="text-lg font-semibold text-slate-100">Repository Assistant</h1>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Index Connected
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Natural language queries across repository AST symbols, pull requests, and security checks.
-            </p>
-          </div>
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+            Repository Assistant
+          </h1>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Query indexed code symbols and pull request context.
+          </p>
         </div>
 
-        {/* Repository Picker */}
-        <div className="flex items-center space-x-2 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
-          <Database className="w-4 h-4 text-indigo-400" />
-          <span className="text-xs text-slate-400 font-medium">Repo:</span>
+        <div className="flex items-center space-x-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md px-3 py-1.5">
+          <Database className="w-3.5 h-3.5 text-zinc-500" />
+          <span className="text-xs text-zinc-500">Repo:</span>
           <select
             value={selectedRepo}
             onChange={(e) => setSelectedRepo(e.target.value)}
-            className="bg-transparent text-xs text-slate-200 font-semibold focus:outline-none cursor-pointer"
+            className="bg-transparent text-xs text-zinc-900 dark:text-zinc-100 font-medium focus:outline-none cursor-pointer"
           >
             {repos.length > 0 ? (
               repos.map((r) => (
-                <option key={r.id} value={r.fullName} className="bg-slate-900">
+                <option key={r.id} value={r.fullName} className="bg-white dark:bg-zinc-900">
                   {r.fullName}
                 </option>
               ))
             ) : (
-              <option value="KamsaniTrails/AI_Interview" className="bg-slate-900">
+              <option value="KamsaniTrails/AI_Interview" className="bg-white dark:bg-zinc-900">
                 KamsaniTrails/AI_Interview
               </option>
             )}
@@ -162,51 +145,45 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
         </div>
       </div>
 
-      {/* Main Chat Container */}
-      <div className="border border-slate-800 bg-slate-900/70 rounded-2xl overflow-hidden flex flex-col h-[580px] shadow-xl">
-        {/* Quick Prompts Bar */}
-        <div className="px-5 py-3.5 bg-slate-950/70 border-b border-slate-800 flex items-center space-x-2 overflow-x-auto">
-          <span className="text-xs text-slate-400 font-semibold flex items-center space-x-1 whitespace-nowrap">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Quick Prompts:</span>
-          </span>
+      <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-lg overflow-hidden flex flex-col h-[560px]">
+        <div className="px-4 py-2.5 bg-zinc-50 dark:bg-zinc-950/60 border-b border-zinc-200 dark:border-zinc-800 flex items-center space-x-2 overflow-x-auto">
+          <span className="text-xs text-zinc-500 whitespace-nowrap">Prompts:</span>
           {quickPrompts.map((qp, idx) => (
             <button
               key={idx}
               onClick={() => handleSend(qp.query)}
               disabled={loading}
-              className="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 hover:bg-indigo-600/30 text-slate-200 hover:text-indigo-200 border border-slate-700 hover:border-indigo-500/50 transition-all whitespace-nowrap disabled:opacity-50"
+              className="px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 transition-colors whitespace-nowrap disabled:opacity-50"
             >
               {qp.label}
             </button>
           ))}
         </div>
 
-        {/* Messages Area */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {messages.map((m) => (
             <div
               key={m.id}
-              className={`flex items-start space-x-3 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+              className={`flex items-start space-x-2.5 ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               {m.sender === 'assistant' && (
-                <div className="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center flex-shrink-0 mt-1">
-                  <Bot className="w-4 h-4 text-emerald-400" />
+                <div className="w-7 h-7 rounded-md bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center flex-shrink-0 mt-0.5 text-zinc-600 dark:text-zinc-400">
+                  <MessageSquare className="w-3.5 h-3.5" />
                 </div>
               )}
 
-              <div className="space-y-2 max-w-[82%]">
+              <div className="space-y-1.5 max-w-[80%]">
                 <div
-                  className={`rounded-2xl px-5 py-3.5 text-xs sm:text-sm leading-relaxed ${
+                  className={`rounded-lg px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
                     m.sender === 'user'
-                      ? 'bg-indigo-600 text-white rounded-br-none shadow-md'
-                      : 'bg-slate-950 border border-slate-800 text-slate-200 rounded-bl-none shadow-sm'
+                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                      : 'bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200'
                   }`}
                 >
-                  <div className="whitespace-pre-line font-sans">{m.text}</div>
+                  <div className="whitespace-pre-line">{m.text}</div>
                   <div
-                    className={`text-[10px] mt-2 font-mono ${
-                      m.sender === 'user' ? 'text-indigo-200 text-right' : 'text-slate-500'
+                    className={`text-[10px] mt-1.5 font-mono ${
+                      m.sender === 'user' ? 'text-zinc-400 dark:text-zinc-500 text-right' : 'text-zinc-400'
                     }`}
                   >
                     {m.timestamp}
@@ -216,31 +193,24 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
                 {m.latestReviewId && onSelectReview && (
                   <button
                     onClick={() => onSelectReview(m.latestReviewId!)}
-                    className="inline-flex items-center space-x-1.5 text-xs text-indigo-400 hover:text-indigo-300 font-medium pl-1 transition-colors"
+                    className="inline-flex items-center space-x-1 text-xs text-blue-600 dark:text-blue-400 hover:underline font-medium pl-1"
                   >
                     <GitPullRequest className="w-3.5 h-3.5" />
-                    <span>Open Unified Diff & Inline Suggestions for this PR</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <span>View pull request diff</span>
+                    <ArrowRight className="w-3 h-3" />
                   </button>
                 )}
               </div>
-
-              {m.sender === 'user' && (
-                <div className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center flex-shrink-0 mt-1 text-white text-xs font-bold shadow">
-                  You
-                </div>
-              )}
             </div>
           ))}
 
           {loading && (
-            <div className="flex items-center space-x-3 text-slate-400 text-xs">
-              <div className="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
-                <Bot className="w-4 h-4 text-emerald-400 animate-spin" />
+            <div className="flex items-center space-x-2.5 text-zinc-500 text-xs">
+              <div className="w-7 h-7 rounded-md bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center">
+                <MessageSquare className="w-3.5 h-3.5" />
               </div>
-              <div className="bg-slate-950 border border-slate-800 px-4 py-2.5 rounded-xl flex items-center space-x-2">
-                <span className="w-2 h-2 bg-emerald-400 rounded-full animate-bounce" />
-                <span className="font-mono text-slate-300">Searching codebase RAG embeddings & generating answer...</span>
+              <div className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 px-3 py-2 rounded-lg font-mono">
+                Querying repository index...
               </div>
             </div>
           )}
@@ -248,29 +218,28 @@ export const AskAiView: React.FC<AskAiViewProps> = ({ onSelectReview }) => {
           <div ref={bottomRef} />
         </div>
 
-        {/* Input Form */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSend();
           }}
-          className="p-4 bg-slate-950/90 border-t border-slate-800 flex items-center space-x-3"
+          className="p-3 bg-zinc-50 dark:bg-zinc-950/60 border-t border-zinc-200 dark:border-zinc-800 flex items-center space-x-2"
         >
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask AI anything: 'Explain README.md', 'తెలుగులో వివరించు', 'Check security issues'..."
+            placeholder="Ask a question about this repository or pull request..."
             disabled={loading}
-            className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+            className="flex-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md px-3.5 py-2 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
           />
           <button
             type="submit"
             disabled={!input.trim() || loading}
-            className="px-5 py-3 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white rounded-xl text-sm font-semibold flex items-center space-x-2 transition-all shadow-lg shadow-indigo-500/20"
+            className="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 disabled:opacity-40 text-white dark:text-zinc-900 rounded-md text-xs font-medium flex items-center space-x-1.5 transition-colors"
           >
             <span>Send</span>
-            <Send className="w-4 h-4" />
+            <Send className="w-3.5 h-3.5" />
           </button>
         </form>
       </div>

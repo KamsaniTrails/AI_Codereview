@@ -11,9 +11,7 @@ import {
   Loader2,
   ExternalLink,
   Plus,
-  Zap,
-  ArrowRight,
-  Sparkles
+  ArrowRight
 } from 'lucide-react';
 
 export const ReposView: React.FC = () => {
@@ -23,13 +21,12 @@ export const ReposView: React.FC = () => {
   const [actionInProgressId, setActionInProgressId] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  // Quick Connect State
   const [repoInput, setRepoInput] = useState('KamsaniTrails/AI_Interview');
   const [isConnecting, setIsConnecting] = useState(false);
   const [connectSuccess, setConnectSuccess] = useState<string | null>(null);
   const [suggestedRepos, setSuggestedRepos] = useState<Array<{ fullName: string; description?: string }>>([]);
 
-  const appSlug = (import.meta as any).env?.VITE_GITHUB_APP_SLUG || 'ai-code-reviewer-app';
+  const appSlug = (import.meta as any).env?.VITE_GITHUB_APP_SLUG || 'ai-code-reviewer-kamsani';
   const addRepoUrl = `https://github.com/apps/${appSlug}/installations/new`;
 
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -59,7 +56,6 @@ export const ReposView: React.FC = () => {
     api.getSuggestedRepos().then(setSuggestedRepos).catch(() => {});
   }, []);
 
-  // Poll every 5 seconds while any repo is in PENDING or INDEXING state
   useEffect(() => {
     const hasActiveJobs = repos.some((r) => {
       const st = r.indexStatus?.toUpperCase();
@@ -93,7 +89,7 @@ export const ReposView: React.FC = () => {
 
     try {
       const res = await api.connectRepo(target);
-      setConnectSuccess(`Connected ${res.repo.fullName} and imported ${res.prCount} Pull Request(s)!`);
+      setConnectSuccess(`Connected ${res.repo.fullName} and imported ${res.prCount} pull request(s).`);
       await loadRepos();
     } catch (err: any) {
       setError(err.message || 'Failed to connect repository');
@@ -107,7 +103,7 @@ export const ReposView: React.FC = () => {
     setError(null);
     try {
       const res = await api.syncInstallation();
-      setConnectSuccess(`Synced ${res.count} repositories across all installations from GitHub!`);
+      setConnectSuccess(`Synced ${res.count} repositories from GitHub.`);
       await loadRepos();
     } catch (err: any) {
       setError(err.message || 'Failed to sync installations');
@@ -133,31 +129,31 @@ export const ReposView: React.FC = () => {
     switch (s) {
       case 'INDEXED':
         return (
-          <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>INDEXED</span>
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">
+            <CheckCircle2 className="w-3 h-3" />
+            <span>Indexed</span>
           </span>
         );
       case 'INDEXING':
         return (
-          <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20">
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            <span>INDEXING</span>
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20">
+            <Loader2 className="w-3 h-3 animate-spin" />
+            <span>Indexing</span>
           </span>
         );
       case 'FAILED':
         return (
-          <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
-            <AlertCircle className="w-3.5 h-3.5" />
-            <span>FAILED</span>
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20">
+            <AlertCircle className="w-3 h-3" />
+            <span>Failed</span>
           </span>
         );
       case 'PENDING':
       default:
         return (
-          <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700">
-            <Clock className="w-3.5 h-3.5" />
-            <span>PENDING</span>
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700">
+            <Clock className="w-3 h-3" />
+            <span>Pending</span>
           </span>
         );
     }
@@ -165,35 +161,31 @@ export const ReposView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header with Title and Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-100">Repositories & PR Sync</h1>
-          <p className="text-sm text-slate-400">
-            Connect any repository to automatically import and review its Pull Requests.
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+            Repositories
+          </h1>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Manage connected GitHub repositories and AST vector indexing status.
           </p>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-2">
           <button
             onClick={() => handleSyncAll()}
             disabled={isSyncing}
-            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-sm font-medium text-white shadow-sm transition-colors"
-            title="Automatically discover all installations and sync repositories from GitHub"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 disabled:opacity-50 text-xs font-medium text-white dark:text-zinc-900 transition-colors"
           >
-            {isSyncing ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <RefreshCw className="w-4 h-4" />
-            )}
-            <span>{isSyncing ? 'Syncing...' : 'Sync GitHub App'}</span>
+            {isSyncing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+            <span>{isSyncing ? 'Syncing...' : 'Sync GitHub'}</span>
           </button>
 
           <button
             onClick={() => loadRepos()}
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg border border-slate-700 bg-slate-800 text-sm text-slate-300 hover:bg-slate-700 transition-colors"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className="w-3.5 h-3.5" />
             <span>Refresh</span>
           </button>
 
@@ -201,140 +193,110 @@ export const ReposView: React.FC = () => {
             href={addRepoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center space-x-1.5 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-sm font-medium transition-colors"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
           >
-            <Plus className="w-4 h-4" />
-            <span>GitHub App Install</span>
-            <ExternalLink className="w-3.5 h-3.5 opacity-70 ml-0.5" />
+            <Plus className="w-3.5 h-3.5" />
+            <span>Install App</span>
+            <ExternalLink className="w-3 h-3 opacity-60" />
           </a>
         </div>
       </div>
 
-      {/* ⚡ Instant Connect Banner (Zero Setup Required) */}
-      <div className="p-6 rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 shadow-lg space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2.5">
-            <div className="p-2 bg-indigo-500/20 text-indigo-400 rounded-lg">
-              <Zap className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-slate-100 flex items-center space-x-2">
-                <span>Instant 1-Click Connect (No complex webhook setup needed)</span>
-                <span className="px-2 py-0.5 text-[10px] font-bold bg-indigo-500/20 text-indigo-300 rounded-full border border-indigo-500/30">
-                  EASY MODE
-                </span>
-              </h2>
-              <p className="text-xs text-slate-400">
-                Type any repository name or click a suggested repo below. It connects directly and brings all Pull Requests into your dashboard immediately.
-              </p>
-            </div>
-          </div>
+      {/* Repository Connect Form */}
+      <div className="p-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            Connect a repository
+          </h2>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Enter a GitHub repository path (`owner/repo`) to import recent pull requests and index symbols.
+          </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2.5">
+        <div className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={repoInput}
             onChange={(e) => setRepoInput(e.target.value)}
-            placeholder="owner/repository (e.g. KamsaniTrails/AI_Interview)"
-            className="flex-1 px-4 py-2.5 bg-slate-950/90 border border-slate-700 rounded-lg text-slate-100 text-sm font-mono placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
+            placeholder="owner/repository"
+            className="flex-1 px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md text-zinc-900 dark:text-zinc-100 text-xs font-mono placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
           />
           <button
             onClick={() => handleQuickConnect()}
             disabled={isConnecting || !repoInput.trim()}
-            className="flex items-center justify-center space-x-2 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-semibold shadow-md transition-colors"
+            className="flex items-center justify-center space-x-1.5 px-4 py-2 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 disabled:opacity-50 text-white dark:text-zinc-900 text-xs font-medium transition-colors"
           >
             {isConnecting ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Connecting & Fetching PRs...</span>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Connecting...</span>
               </>
             ) : (
-              <>
-                <Sparkles className="w-4 h-4" />
-                <span>Connect & Fetch PRs</span>
-              </>
+              <span>Connect repository</span>
             )}
           </button>
         </div>
 
-        {/* Suggested Repos Quick Pills */}
-        <div className="flex items-center space-x-2 text-xs text-slate-400 pt-1">
-          <span className="text-slate-400">Suggested:</span>
-          {suggestedRepos.map((sr) => (
-            <button
-              key={sr.fullName}
-              onClick={() => {
-                setRepoInput(sr.fullName);
-                handleQuickConnect(sr.fullName);
-              }}
-              className="px-2.5 py-1 bg-slate-800/80 hover:bg-slate-700 text-indigo-300 hover:text-indigo-200 rounded-md border border-slate-700 font-mono transition-colors"
-            >
-              {sr.fullName}
-            </button>
-          ))}
-        </div>
+        {suggestedRepos.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 pt-1">
+            <span>Quick select:</span>
+            {suggestedRepos.map((sr) => (
+              <button
+                key={sr.fullName}
+                onClick={() => {
+                  setRepoInput(sr.fullName);
+                  handleQuickConnect(sr.fullName);
+                }}
+                className="px-2 py-0.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded border border-zinc-200 dark:border-zinc-700 font-mono transition-colors"
+              >
+                {sr.fullName}
+              </button>
+            ))}
+          </div>
+        )}
 
         {connectSuccess && (
-          <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs rounded-lg flex items-center justify-between">
+          <div className="p-2.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs rounded-md flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4" />
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
               <span>{connectSuccess}</span>
             </div>
-            <a href="/" className="font-semibold underline flex items-center space-x-1 hover:text-emerald-300">
-              <span>View in Reviews</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+            <a href="/" className="font-medium underline flex items-center space-x-1">
+              <span>View PRs</span>
+              <ArrowRight className="w-3 h-3" />
             </a>
           </div>
         )}
       </div>
 
-      {/* Error state */}
       {error && (
-        <div className="p-4 rounded-xl border border-rose-800/80 bg-rose-950/30 text-rose-300 text-sm flex items-center justify-between">
+        <div className="p-3 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{error}</span>
           </div>
-          <button
-            onClick={() => loadRepos()}
-            className="text-xs font-semibold text-rose-200 underline hover:text-white"
-          >
+          <button onClick={() => loadRepos()} className="font-medium underline">
             Retry
           </button>
         </div>
       )}
 
-      {/* Loading state */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20 text-slate-400 space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-400" />
-          <p className="text-sm">Loading installed repositories from database...</p>
+        <div className="flex flex-col items-center justify-center py-16 text-zinc-500 space-y-2">
+          <Loader2 className="w-6 h-6 animate-spin" />
+          <p className="text-sm">Loading repositories...</p>
         </div>
       ) : repos.length === 0 ? (
-        /* Empty state */
-        <div className="border border-slate-800 bg-slate-900/40 rounded-2xl p-12 text-center max-w-xl mx-auto space-y-4">
-          <div className="w-14 h-14 bg-indigo-500/10 text-indigo-400 rounded-2xl flex items-center justify-center mx-auto border border-indigo-500/20">
-            <Database className="w-7 h-7" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="text-lg font-semibold text-slate-200">No repositories connected yet</h3>
-            <p className="text-sm text-slate-400">
-              Use the 1-Click Connect above with <code>KamsaniTrails/AI_Interview</code> to import Pull Requests instantly, or install the GitHub App.
-            </p>
-          </div>
-          <div className="pt-2">
-            <button
-              onClick={() => handleQuickConnect('KamsaniTrails/AI_Interview')}
-              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-md transition-colors"
-            >
-              <Zap className="w-4 h-4" />
-              <span>Connect KamsaniTrails/AI_Interview</span>
-            </button>
-          </div>
+        <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-lg p-10 text-center max-w-md mx-auto space-y-3">
+          <Database className="w-6 h-6 text-zinc-400 mx-auto" />
+          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            No repositories connected
+          </h3>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            Install the GitHub App or enter a repository path above to start indexing.
+          </p>
         </div>
       ) : (
-        /* Repositories Grid */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {repos.map((repo) => {
             const isActing = actionInProgressId === repo.id;
@@ -345,23 +307,25 @@ export const ReposView: React.FC = () => {
             return (
               <div
                 key={repo.id}
-                className="border border-slate-800 bg-slate-900/60 rounded-xl p-5 shadow-sm space-y-4 flex flex-col justify-between"
+                className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-lg p-4 space-y-3 flex flex-col justify-between"
               >
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <div className="flex justify-between items-start gap-2">
-                    <div className="flex items-center space-x-3 min-w-0">
-                      <div className="p-2.5 bg-slate-800 rounded-lg text-indigo-400 flex-shrink-0">
-                        <Database className="w-5 h-5" />
+                    <div className="flex items-center space-x-2.5 min-w-0">
+                      <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-md text-zinc-600 dark:text-zinc-400 flex-shrink-0">
+                        <Database className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-semibold text-slate-100 truncate">{repo.fullName}</h3>
-                        <div className="flex items-center space-x-3 text-xs text-slate-400 mt-1">
+                        <h3 className="font-medium text-sm text-zinc-900 dark:text-zinc-100 truncate">
+                          {repo.fullName}
+                        </h3>
+                        <div className="flex items-center space-x-3 text-xs text-zinc-500 mt-0.5 font-mono">
                           <span className="flex items-center space-x-1">
-                            <GitBranch className="w-3.5 h-3.5" />
+                            <GitBranch className="w-3 h-3" />
                             <span>{repo.defaultBranch || 'main'}</span>
                           </span>
                           <span className="flex items-center space-x-1">
-                            <GitCommit className="w-3.5 h-3.5" />
+                            <GitCommit className="w-3 h-3" />
                             <span>{repo.lastIndexedSha?.slice(0, 7) || 'HEAD'}</span>
                           </span>
                         </div>
@@ -371,40 +335,32 @@ export const ReposView: React.FC = () => {
                     <div className="flex-shrink-0">{getStatusBadge(repo.indexStatus)}</div>
                   </div>
 
-                  {/* Failure Error Banner */}
                   {isFailed && repo.indexError && (
-                    <div className="text-xs text-rose-300 bg-rose-950/40 border border-rose-800/60 rounded-lg p-2.5 space-y-1">
-                      <div className="font-semibold text-rose-400 flex items-center space-x-1">
-                        <AlertCircle className="w-3 h-3" />
-                        <span>Indexing Error:</span>
-                      </div>
-                      <p className="font-mono text-[11px] break-all leading-tight">{repo.indexError}</p>
+                    <div className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded p-2">
+                      <p className="font-mono text-[11px] break-all">{repo.indexError}</p>
                     </div>
                   )}
                 </div>
 
-                {/* Footer with Active Agents and Re-index / Retry Button */}
-                <div className="text-xs text-slate-400 border-t border-slate-800/80 pt-3 flex justify-between items-center">
-                  <div className="truncate max-w-[60%]">
-                    Active agents:{' '}
-                    <span className="text-slate-300 font-mono">
-                      {(repo.activeAgents || repo.settings?.enabledAgents || ['bug', 'security', 'quality', 'test']).join(
-                        ', '
-                      )}
+                <div className="text-xs text-zinc-500 border-t border-zinc-200 dark:border-zinc-800 pt-3 flex justify-between items-center">
+                  <div className="truncate max-w-[65%]">
+                    Analyzers:{' '}
+                    <span className="text-zinc-700 dark:text-zinc-300 font-mono">
+                      {(repo.activeAgents || repo.settings?.enabledAgents || ['bug', 'security', 'quality', 'test']).join(', ')}
                     </span>
                   </div>
 
                   <button
                     disabled={isActing || isIndexing}
                     onClick={() => handleReindex(repo.id)}
-                    className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                    className={`flex items-center space-x-1 px-2.5 py-1 rounded text-xs font-medium transition-colors ${
                       isFailed
                         ? 'bg-rose-600 hover:bg-rose-500 text-white'
-                        : 'bg-indigo-600 hover:bg-indigo-500 text-white disabled:opacity-50'
+                        : 'border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 disabled:opacity-50'
                     }`}
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isActing || isIndexing ? 'animate-spin' : ''}`} />
-                    <span>{isActing || isIndexing ? 'Indexing...' : isFailed ? 'Retry' : 'Re-index'}</span>
+                    <RefreshCw className={`w-3 h-3 ${isActing || isIndexing ? 'animate-spin' : ''}`} />
+                    <span>{isActing || isIndexing ? 'Indexing' : isFailed ? 'Retry' : 'Re-index'}</span>
                   </button>
                 </div>
               </div>

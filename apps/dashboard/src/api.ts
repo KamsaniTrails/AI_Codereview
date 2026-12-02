@@ -304,11 +304,7 @@ export const api = {
   },
 
   async getInsights(): Promise<InsightsData> {
-    try {
-      const res = await fetch('/api/insights');
-      if (res.ok) return res.json();
-    } catch {}
-    return {
+    return safeFetchJson<InsightsData>('/api/insights', {
       totalReviews: 84,
       completedReviews: 82,
       acceptanceRate: 0.92,
@@ -324,16 +320,11 @@ export const api = {
         { category: 'quality', unhelpfulCount: 5 },
         { category: 'test', unhelpfulCount: 3 }
       ]
-    };
-    return safeFetchJson<Review | null>(`/api/reviews/${id}`, fallback);
+    });
   },
 
   async getEvalRuns(): Promise<any[]> {
-    try {
-      const res = await fetch('/api/evals');
-      if (res.ok) return res.json();
-    } catch {}
-    return [
+    return safeFetchJson<any[]>('/api/evals', [
       {
         id: 'eval-1',
         gitSha: '9f8e7d6',
@@ -346,7 +337,7 @@ export const api = {
         avgCostUsd: 0.0035,
         createdAt: new Date().toISOString()
       }
-    ];
+    ]);
   }
 };
 

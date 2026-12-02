@@ -28,13 +28,11 @@ export const GitHubCallbackView: React.FC<GitHubCallbackViewProps> = ({ onSucces
       return;
     }
 
-    // Call POST /api/installations/sync
     api
       .syncInstallation(installationId)
       .then((res) => {
         setSyncedCount(res.count ?? (res.repos ? res.repos.length : 0));
         setStatus('success');
-        // Auto-redirect to repos view after 1.5s
         setTimeout(() => {
           onSuccess();
         }, 1500);
@@ -47,16 +45,18 @@ export const GitHubCallbackView: React.FC<GitHubCallbackViewProps> = ({ onSucces
 
   return (
     <div className="min-h-[60vh] flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-slate-900/90 border border-slate-800 rounded-2xl p-8 shadow-xl text-center space-y-6">
+      <div className="max-w-md w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-8 shadow-sm text-center space-y-5">
         {status === 'loading' && (
-          <div className="space-y-4">
-            <div className="w-16 h-16 bg-indigo-500/10 text-indigo-400 rounded-2xl flex items-center justify-center mx-auto border border-indigo-500/20">
-              <Loader2 className="w-8 h-8 animate-spin" />
+          <div className="space-y-3">
+            <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-lg flex items-center justify-center mx-auto">
+              <Loader2 className="w-6 h-6 animate-spin" />
             </div>
             <div className="space-y-1">
-              <h2 className="text-xl font-bold text-slate-100">Connecting GitHub App</h2>
-              <p className="text-sm text-slate-400">
-                Fetching authorized repositories and queuing AST vector indexing...
+              <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                Connecting GitHub App
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Syncing authorized repositories and queuing AST indexing...
               </p>
             </div>
           </div>
@@ -64,49 +64,48 @@ export const GitHubCallbackView: React.FC<GitHubCallbackViewProps> = ({ onSucces
 
         {status === 'success' && (
           <div className="space-y-4">
-            <div className="w-16 h-16 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto border border-emerald-500/20">
-              <CheckCircle2 className="w-8 h-8" />
+            <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-lg flex items-center justify-center mx-auto border border-emerald-200 dark:border-emerald-500/20">
+              <CheckCircle2 className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <h2 className="text-xl font-bold text-slate-100">Repositories Connected!</h2>
-              <p className="text-sm text-slate-400">
-                Successfully synced {syncedCount} {syncedCount === 1 ? 'repository' : 'repositories'}. Redirecting to dashboard...
+              <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                Repositories Connected
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Synced {syncedCount} {syncedCount === 1 ? 'repository' : 'repositories'}. Redirecting...
               </p>
             </div>
             <button
               onClick={onSuccess}
-              className="inline-flex items-center space-x-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-medium transition-colors"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 rounded-md text-xs font-medium transition-colors"
             >
               <span>Go to Repositories</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
 
         {status === 'error' && (
           <div className="space-y-4">
-            <div className="w-16 h-16 bg-rose-500/10 text-rose-400 rounded-2xl flex items-center justify-center mx-auto border border-rose-500/20">
-              <AlertCircle className="w-8 h-8" />
+            <div className="w-12 h-12 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-lg flex items-center justify-center mx-auto border border-rose-200 dark:border-rose-500/20">
+              <AlertCircle className="w-6 h-6" />
             </div>
-            <div className="space-y-1">
-              <h2 className="text-xl font-bold text-slate-100">Sync Failed</h2>
-              <p className="text-sm text-rose-300 font-mono bg-rose-950/40 p-2.5 rounded-lg border border-rose-900/50 break-words">
+            <div className="space-y-1.5">
+              <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Sync Failed</h2>
+              <p className="text-xs text-rose-700 dark:text-rose-300 font-mono bg-rose-50 dark:bg-rose-950/40 p-2.5 rounded-md border border-rose-200 dark:border-rose-900/50 break-words">
                 {errorMessage}
               </p>
             </div>
-            <div className="pt-2">
-              <button
-                onClick={onSuccess}
-                className="inline-flex items-center space-x-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-sm font-medium transition-colors"
-              >
-                <span>Continue to Repositories</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            <button
+              onClick={onSuccess}
+              className="inline-flex items-center space-x-1.5 px-4 py-2 border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 rounded-md text-xs font-medium transition-colors"
+            >
+              <span>Continue to Repositories</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
         )}
       </div>
     </div>
   );
 };
-

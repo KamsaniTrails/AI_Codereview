@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api, type Repo } from '../api.js';
-import { Sliders, Save, CheckCircle2 } from 'lucide-react';
+import { Save, CheckCircle2 } from 'lucide-react';
 
 export const SettingsView: React.FC = () => {
   const [repos, setRepos] = useState<Repo[]>([]);
@@ -29,19 +29,19 @@ export const SettingsView: React.FC = () => {
 
   const handleRepoSelect = (repoId: string) => {
     setSelectedRepoId(repoId);
-    const found = repos.find(r => r.id === repoId);
+    const found = repos.find((r) => r.id === repoId);
     if (found) {
       setSettings(found.settings);
     }
   };
 
   const handleToggleAgent = (agent: string) => {
-    setSettings(prev => {
+    setSettings((prev) => {
       const exists = prev.enabledAgents.includes(agent);
       return {
         ...prev,
         enabledAgents: exists
-          ? prev.enabledAgents.filter(a => a !== agent)
+          ? prev.enabledAgents.filter((a) => a !== agent)
           : [...prev.enabledAgents, agent]
       };
     });
@@ -55,110 +55,132 @@ export const SettingsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold text-slate-100">Review Policy Settings</h1>
-        <p className="text-sm text-slate-400">Configure thresholds, active specialist agents, and ignore patterns per repository.</p>
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+          Review Policy
+        </h1>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+          Configure confidence thresholds, active analyzers, and comment caps per repository.
+        </p>
       </div>
 
       <div className="flex items-center space-x-3">
-        <label className="text-sm text-slate-300 font-medium">Repository:</label>
+        <label className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Repository:</label>
         <select
           value={selectedRepoId}
           onChange={(e) => handleRepoSelect(e.target.value)}
-          className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+          className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md px-3 py-1.5 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:outline-none"
         >
-          {repos.map(r => (
-            <option key={r.id} value={r.id}>{r.fullName}</option>
+          {repos.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.fullName}
+            </option>
           ))}
         </select>
       </div>
 
-      <div className="border border-slate-800 bg-slate-900/60 rounded-xl p-6 space-y-6 shadow-sm">
-        {/* Confidence Threshold Slider */}
+      <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-lg p-6 space-y-6">
         <div className="space-y-2">
           <div className="flex justify-between items-center">
-            <label className="text-sm font-semibold text-slate-200">Confidence Threshold</label>
-            <span className="text-sm font-mono text-indigo-400 font-bold">
+            <label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              Confidence threshold
+            </label>
+            <span className="text-xs font-mono text-zinc-700 dark:text-zinc-300 font-semibold">
               {(settings.confidenceThreshold * 100).toFixed(0)}%
             </span>
           </div>
-          <p className="text-xs text-slate-400">Findings with confidence below this threshold are suppressed to prevent noisy comments.</p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            Findings below this confidence score are suppressed from inline pull request comments.
+          </p>
           <input
             type="range"
             min="0.30"
             max="0.95"
             step="0.05"
             value={settings.confidenceThreshold}
-            onChange={(e) => setSettings({ ...settings, confidenceThreshold: parseFloat(e.target.value) })}
-            className="w-full accent-indigo-500 cursor-pointer"
+            onChange={(e) =>
+              setSettings({ ...settings, confidenceThreshold: parseFloat(e.target.value) })
+            }
+            className="w-full accent-zinc-900 dark:accent-zinc-100 cursor-pointer"
           />
         </div>
 
-        {/* Enabled Specialist Agents */}
-        <div className="space-y-3 pt-4 border-t border-slate-800">
-          <label className="text-sm font-semibold text-slate-200">Active Specialist Agents</label>
-          <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-3 pt-5 border-t border-zinc-200 dark:border-zinc-800">
+          <label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            Active analyzers
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {[
-              { id: 'bug', label: 'Bug Agent (Logic, Nulls, Off-by-one, Awaits)' },
-              { id: 'security', label: 'Security Agent (SQL Injection, Secrets, Auth)' },
-              { id: 'quality', label: 'Quality Agent (Readability, Naming, Style)' },
-              { id: 'test', label: 'Test Agent (Coverage Gaps & Proposed Tests)' }
-            ].map(agent => (
-              <label key={agent.id} className="flex items-center space-x-3 p-3 bg-slate-950/60 border border-slate-800 rounded-lg cursor-pointer">
+              { id: 'bug', label: 'Bug risks (nulls, race conditions, logic)' },
+              { id: 'security', label: 'Security (injection, secrets, auth)' },
+              { id: 'quality', label: 'Code quality (complexity, dead code)' },
+              { id: 'test', label: 'Test coverage (missing edge cases)' }
+            ].map((agent) => (
+              <label
+                key={agent.id}
+                className="flex items-center space-x-2.5 p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md cursor-pointer"
+              >
                 <input
                   type="checkbox"
                   checked={settings.enabledAgents.includes(agent.id)}
                   onChange={() => handleToggleAgent(agent.id)}
-                  className="rounded text-indigo-600 focus:ring-0 bg-slate-900 border-slate-700"
+                  className="rounded accent-zinc-900 dark:accent-zinc-100"
                 />
-                <span className="text-xs text-slate-300 font-medium">{agent.label}</span>
+                <span className="text-xs text-zinc-700 dark:text-zinc-300">{agent.label}</span>
               </label>
             ))}
           </div>
         </div>
 
-        {/* Max Inline Comments Cap */}
-        <div className="space-y-2 pt-4 border-t border-slate-800">
-          <label className="text-sm font-semibold text-slate-200">Maximum Inline Comments per PR</label>
-          <p className="text-xs text-slate-400">Caps inline PR comments. Critical findings are always displayed.</p>
+        <div className="space-y-2 pt-5 border-t border-zinc-200 dark:border-zinc-800">
+          <label className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            Maximum comments per PR
+          </label>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            Caps inline comments per review. Critical findings are always included.
+          </p>
           <input
             type="number"
             min="1"
             max="50"
             value={settings.maxComments}
-            onChange={(e) => setSettings({ ...settings, maxComments: parseInt(e.target.value, 10) || 10 })}
-            className="w-32 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200 font-mono"
+            onChange={(e) =>
+              setSettings({ ...settings, maxComments: parseInt(e.target.value, 10) || 10 })
+            }
+            className="w-28 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 font-mono"
           />
         </div>
 
-        {/* Review Draft PRs */}
-        <div className="flex items-center justify-between pt-4 border-t border-slate-800">
+        <div className="flex items-center justify-between pt-5 border-t border-zinc-200 dark:border-zinc-800">
           <div>
-            <div className="text-sm font-semibold text-slate-200">Review Draft Pull Requests</div>
-            <div className="text-xs text-slate-400">When disabled, draft PRs will be skipped until marked ready for review.</div>
+            <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              Review draft pull requests
+            </div>
+            <div className="text-xs text-zinc-500 dark:text-zinc-400">
+              Skip draft PRs until marked ready for review when disabled.
+            </div>
           </div>
           <input
             type="checkbox"
             checked={settings.reviewDrafts}
             onChange={(e) => setSettings({ ...settings, reviewDrafts: e.target.checked })}
-            className="rounded text-indigo-600 focus:ring-0 bg-slate-900 border-slate-700 w-5 h-5 cursor-pointer"
+            className="rounded accent-zinc-900 dark:accent-zinc-100 w-4 h-4 cursor-pointer"
           />
         </div>
 
-        {/* Save Button */}
-        <div className="pt-4 flex items-center space-x-3">
+        <div className="pt-2 flex items-center space-x-3">
           <button
             onClick={handleSave}
-            className="flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors"
+            className="flex items-center space-x-1.5 px-4 py-2 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-medium rounded-md transition-colors"
           >
-            <Save className="w-4 h-4" />
-            <span>Save Settings</span>
+            <Save className="w-3.5 h-3.5" />
+            <span>Save changes</span>
           </button>
           {savedSuccess && (
-            <span className="flex items-center space-x-1.5 text-emerald-400 text-sm">
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Saved successfully!</span>
+            <span className="flex items-center space-x-1 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Saved</span>
             </span>
           )}
         </div>
@@ -166,4 +188,3 @@ export const SettingsView: React.FC = () => {
     </div>
   );
 };
-
