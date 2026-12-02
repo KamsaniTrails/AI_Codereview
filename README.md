@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/apps/ai-code-reviewer-kamsani/installations/new"><img src="https://img.shields.io/badge/GitHub%20App-Install-181717?style=flat&logo=github" alt="Install GitHub App" /></a>
-  <a href="https://ai-codereview-git-main-mohanasrees-projects.vercel.app/"><img src="https://img.shields.io/badge/Dashboard-Live%20Demo-4f46e5?style=flat" alt="Live Demo" /></a>
+  <a href="https://ai-codereview-hh3i.vercel.app/"><img src="https://img.shields.io/badge/Dashboard-Live%20Demo-4f46e5?style=flat" alt="Live Demo" /></a>
   <a href="https://github.com/KamsaniTrails/AI_Codereview"><img src="https://img.shields.io/badge/TypeScript-Strict-3178c6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" /></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-gray?style=flat" alt="MIT License" /></a>
 </p>
@@ -38,7 +38,7 @@ This platform operates as a GitHub App that automates initial pull request revie
 ## Live Deployment
 
 - **GitHub App:** [Install on your repositories](https://github.com/apps/ai-code-reviewer-kamsani/installations/new)
-- **Monitoring Dashboard:** [https://ai-codereview-git-main-mohanasrees-projects.vercel.app/](https://ai-codereview-git-main-mohanasrees-projects.vercel.app/)
+- **Monitoring Dashboard:** [https://ai-codereview-hh3i.vercel.app/](https://ai-codereview-hh3i.vercel.app/)
 - **Repository:** [https://github.com/KamsaniTrails/AI_Codereview](https://github.com/KamsaniTrails/AI_Codereview)
 
 ---
